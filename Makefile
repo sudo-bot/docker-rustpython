@@ -9,6 +9,12 @@ ACTION ?= load
 PROGRESS_MODE ?= plain
 EXTRA_ARGS ?=
 
+# Single source of truth for the release tag: the version pinned in the
+# Dockerfile. Override RELEASE_TAG to add a rebuild counter, e.g.
+# RELEASE_TAG=v2026-11-30-main-110-2 make update-tags
+RUST_PYTHON_VERSION := $(shell sed -n 's/^ARG RUST_PYTHON_VERSION="\(.*\)"$$/\1/p' docker/Dockerfile | head -n1)
+RELEASE_TAG ?= v$(RUST_PYTHON_VERSION)
+
 .PHONY: docker-build
 
 docker-build:
@@ -22,3 +28,20 @@ docker-build:
 		--$(ACTION) \
 		$(EXTRA_ARGS) \
 		./docker
+
+.PHONY: update-tags
+
+# Create the signed release tag for the RustPython version pinned in
+# docker/Dockerfile, and push it. publish.yml only reacts to
+# `release: types: [released]`, so the tag alone publishes nothing: finish with
+#   gh release create $(RELEASE_TAG) --generate-notes
+update-tags:
+	@test -n "$(RUST_PYTHON_VERSION)" || { echo "error: could not parse RUST_PYTHON_VERSION from docker/Dockerfile" >&2; exit 1; }
+	@test -z "$$(git status --porcelain)" || { echo "error: working tree is dirty, commit the version change first" >&2; exit 1; }
+	@if git rev-parse -q --verify "refs/tags/$(RELEASE_TAG)" >/dev/null; then echo "error: tag $(RELEASE_TAG) already exists" >&2; exit 1; fi
+	git tag -s $(RELEASE_TAG) -m "RustPython $(RUST_PYTHON_VERSION)"
+	git push origin $(RELEASE_TAG)
+	@echo
+	@echo "Tagged and pushed $(RELEASE_TAG)."
+	@echo "publish.yml listens for a GitHub release, not a tag, so finish with:"
+	@echo "  gh release create $(RELEASE_TAG) --title $(RELEASE_TAG) --generate-notes"
