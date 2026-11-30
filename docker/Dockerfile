@@ -29,6 +29,21 @@ ENV CARGO_INSTALL_ROOT="/workdir"
 # See: https://github.com/rust-lang/cargo/issues/6513#issuecomment-1440029221
 ENV CARGO_NET_GIT_FETCH_WITH_CLI=true
 
+# TODO: remove this workaround once armv6 can fetch the ruff fork on its own.
+# The snapshot depends on git forks of ruff/pymath, and cloning ruff dies under
+# QEMU on armv6 before a single file is compiled:
+#   fatal: cannot pread pack file: Bad address
+#   fatal: fetch-pack: invalid index-pack output
+#   error: failed to get `rustpython-ruff_python_parser` ... exit code: 101
+# Serialising the pack work keeps it inside the emulated 32-bit process, which
+# is the same class of emulation fix as the CARGO_NET_GIT_FETCH_WITH_CLI line
+# above. Injected through GIT_CONFIG_* so no config file is written; drop all
+# three lines once the fetch succeeds without them (or once the dependency is
+# vendored / pre-fetched on a native builder).
+ENV GIT_CONFIG_COUNT=1
+ENV GIT_CONFIG_KEY_0=pack.threads
+ENV GIT_CONFIG_VALUE_0=1
+
 ADD https://github.com/RustPython/RustPython/archive/refs/tags/$RUST_PYTHON_VERSION.tar.gz /tmp/v$RUST_PYTHON_VERSION.tar.gz
 
 RUN tar --strip-components=1 -C /workdir -xzf /tmp/v$RUST_PYTHON_VERSION.tar.gz
