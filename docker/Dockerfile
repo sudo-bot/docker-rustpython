@@ -7,7 +7,16 @@ ARG RUST_PYTHON_VERSION="2026-11-30-main-110"
 ARG BUILD_DATE
 ARG VCS_REF
 
-FROM alpine:3.24 AS builder
+FROM alpine:edge AS builder
+
+# TODO: go back to a released Alpine for the builder as soon as one ships rust
+# >= 1.100.0. The RustPython snapshot below declares that MSRV (malachite-*,
+# rustpython-vm and rustpython-stdlib all require rustc 1.100.0), and Alpine
+# 3.24 only has rust 1.96.1, so `cargo build` aborts with "rustc 1.96.1 is not
+# supported by the following packages". Only alpine:edge and the not-yet-released
+# 3.25 carry rust 1.100.0. Switch this line back to the same tag as the runtime
+# stage below (or to alpine:3.25) once that tag exists on Docker Hub, and drop
+# this TODO.
 
 WORKDIR /workdir
 
