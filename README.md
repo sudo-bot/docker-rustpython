@@ -33,7 +33,10 @@ We support as much as possible, the list is:
 - `linux/arm64/v8`
 - `linux/ppc64le`
 - `linux/riscv64`
+- `linux/s390x`
 
-For `linux/s390x`, it needs fixing:
-- See: https://github.com/nix-rust/nix/issues/1968
-- See: https://github.com/nix-rust/nix/pull/1835
+`linux/s390x` was previously unbuildable because of a `nix` crate bug on
+musl + s390x. That was fixed in December 2023
+(https://github.com/nix-rust/nix/issues/1968,
+https://github.com/nix-rust/nix/pull/1835) and the RustPython version we build
+depends on `nix` 0.32.0, so it is supported again.

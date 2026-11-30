@@ -1,8 +1,10 @@
 IMAGE_TAG ?= docker-rustpython
 # All: linux/386,linux/amd64,linux/arm/v5,linux/arm/v7,linux/arm64/v8,linux/mips64le,linux/ppc64le,linux/s390x
 # Supported by rust (Debian variant, alpine has 2 less): linux/386,linux/amd64,linux/arm/v7,linux/arm64/v8
-# Supported by alpine: linux/386,linux/amd64,linux/arm/v6,linux/arm/v7,linux/arm64/v8,linux/ppc64le,linux/s390x
-# Does not build: linux/s390x (https://github.com/nix-rust/nix/issues/1968, https://github.com/nix-rust/nix/pull/1835)
+# Supported by alpine: linux/386,linux/amd64,linux/arm/v6,linux/arm/v7,linux/arm64/v8,linux/ppc64le,linux/riscv64,linux/s390x
+# s390x used to not build (https://github.com/nix-rust/nix/issues/1968,
+# https://github.com/nix-rust/nix/pull/1835); both are closed since 2023-12-16
+# and the pinned RustPython uses nix 0.32.0, so it is in the build matrix again.
 PLATFORM ?= linux/amd64
 
 ACTION ?= load
