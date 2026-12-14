@@ -3,7 +3,7 @@
 # scoped to that stage only. Declaring these after the FROM below left the
 # labels and the SBOM version empty, because their defaults never escaped the
 # builder stage.
-ARG RUST_PYTHON_VERSION="2026-11-30-main-110"
+ARG RUST_PYTHON_VERSION="2026-12-14-main-112"
 ARG BUILD_DATE
 ARG VCS_REF
 
